@@ -1,0 +1,13 @@
+/* 무비자 기간·김포 라운지·강정 크루즈 확인 (2026-12-26) */
+{
+const g = id => C.find(x => x.id === id).b;
+g('bn').entry = ['관광이면 비자 없이 30일까지 머물 수 있어요. 더 오래 있거나 일하러 가면 비자가 필요해요. E-Arrival Card를 도착 72시간 전부터 온라인으로 무료로 써요. 여권은 여섯 달 넘게 남아야 하고, 찢어지거나 얼룩진 여권은 거절될 수 있어요. 돌아오는 표를 꼭 챙겨요. 긴급여권으로는 비자 없이 들어갈 수 없어요.', [['주브루나이 대사관 방문 전 점검 (2026-09-01)', 'https://overseas.mofa.go.kr/bn-ko/brd/m_27028/view.do?seq=1332791&page=1'], ['주브루나이 대사관 출입국 유의사항', 'https://brn.mofa.go.kr/bn-ko/brd/m_27028/view.do?seq=1332823'], ['트립닷컴 브루나이 입국카드', 'https://www.trip.com/guide/arrival/brunei-arrival-card.html']]];
+g('kg').entry = ['비자 없이 60일 안에 모두 30일까지 머물 수 있어요. 2026년부터 바뀐 규칙이에요. 예전에 60일이라고 적힌 글이 많으니 조심해요. 나갔다가 다시 들어와도 앞서 머문 날을 함께 세요.', [['센트럴아시아 가이드 (한국 포함 나라 목록)', 'https://central-asia.guide/kyrgyzstan-cuts-visa-free-stay-from-60-days-to-30-days/'], ['키르기스 국영통신 카바르', 'https://en.kabar.kg/news/kyrgyzstan-amends-visa-free-stay-rules-for-foreign-nationals/']], '더 오래 머물려면 대사관에 먼저 물어봐요.'];
+g('mm').entry = ['비행기로 들어가면 공항에서 관광 도착비자를 받을 수 있어요. 시험 삼아 하는 제도라 2027년 10월 20일까지로 정해져 있어요. 떠나기 전에 28일짜리 전자비자를 받는 방법도 있어요.', [['주제네바 미얀마 대표부 (2026-10-30)', 'https://www.myanmargeneva.org/2026/10/'], ['일레븐미디어 (2026-10-23)', 'https://elevenmyanmar.com/news/myanmar-extends-visa-on-arrival-scheme-for-tourists-from-five-countries-and-regions?language=en'], ['한국 여권 비자 조건 (위키백과)', 'https://en.wikipedia.org/wiki/Visa_requirements_for_South_Korean_citizens']], '비자가 나온다고 안전한 것은 아니에요. 외교부 여행경보를 먼저 봐요.'];
+/* 김포 */
+FAC.gmp.post = [['🛋️ 스카이허브 라운지', '3층 35번 게이트 근처'], ['🛋️ 스카이허브 프리미엄 라운지', '4층. 출국심사 뒤 34~35번 탑승구 쪽으로 가다 왼쪽 에스컬레이터 (2026년 12월에 새로 생김)'], ['🎁 면세품 인도장', '4층, 프리미엄 라운지와 같은 층'], ['🛍️ 면세점', '있어요. 자세한 위치 확인 중']];
+FAC.gmp.s.push(['데일리안 (2026-12-25)', 'https://www.dailian.co.kr/news/view/1731735/%ED%98%84%EC%9E%A5-%EB%A9%B4%EC%84%B8%EC%A0%90-%EB%8C%80%EC%8B%A0-%E2%80%98%EB%9D%BC%EC%9A%B4%EC%A7%80%E2%80%99%EA%B9%80%ED%8F%AC%EA%B3%B5%ED%95%AD-2026']);
+/* 2027년 강정에서 떠나는 배 */
+CRU.push({ id: 'k7', port: '제주 강정', t: '로얄캐리비안 스펙트럼', s: '약 17만 톤', d: '6박 7일', where: '제주 강정항', why: '제주에서 타고 일본 항구 세 곳을 들른 뒤 요코하마에서 내려요. 상하이에 들르지 않아요. 시미즈에서는 날이 맑으면 후지산이 보여요.', go: [['2027-05-11', '6박 7일', '후쿠오카 → 고베 → 시미즈 → 요코하마', 0, '한 해에 한 번']], fare: '발코니 방 한 사람 1,250달러(약 167만 원)부터. 세금과 팁이 들어 있다고 해요.', bad: '요코하마에서 끝나니 돌아오는 비행기표를 따로 사야 해요. 제주까지 가는 값도 따로예요. 상하이에서 먼저 떠나 제주에 들르는 배예요.', src: [['크루즈TMK', 'https://cruisetmk.kr/'], ['크루즈TMK 2027 일정', 'https://info.cruisetmk.kr/promo/202604/rci_2027sc'], ['폴리트립스 (후지산·일정)', 'https://www.polytrips.com/ko'], ['예스준 크루즈 값 비교', 'https://cruise.yesjunok.com/']] });
+{ const k = CRU.find(x => x.id === 'k6'); k.bad = k.bad.replace('2027년에 떠나는 날은 확인하지 못했어요.', '이 배가 2027년에 강정에서 떠나는 날은 확인하지 못했어요.'); }
+}
