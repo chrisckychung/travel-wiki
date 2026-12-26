@@ -369,7 +369,7 @@ function render(keep) {
   if (p === 'pack' && c) { S.pack.c = a; save(); CUR = PAST[PAST.length - 1] = '#/pack'; if (!IN && location.hash.startsWith('#/pack/')) try { history.replaceState(null, '', '#/pack'); } catch (e) {} }
   if (p === 'c' && c) h = country(c, b); else if (p === 'sos' && c) h = sos(c); else if (p === 'r') h = region(a); else if (p === 't') h = topic(a); else if (p === 'rec') h = recPage(a === undefined || a === '' ? new Date().getMonth() : ((+a || 0) % 12 + 12) % 12); else if (p === 'pack') h = pack(); else if (p === 'air') h = air(); else if (p === 'trip') h = trips(a); else if (p === 'money') h = moneyPage(); else if (p === 'alert') h = alertPage(); else if (p === 'dont') h = dontPage(); else if (p === 'exp') h = expPage(); else if (p === 'my') h = myPage(); else if (p === 'bord') h = bordPage(a); else if (p === 'sick') h = c ? sick(c) : sickPage(); else h = home();
   if (p !== 'c') CT = null;
-  app.innerHTML = h; const tab = p === 'pack' ? 'pack' : p === 'air' ? 'air' : p === 'rec' ? 'rec' : p === 'trip' ? 'trip' : p === 'exp' || p === 'my' ? 'my' : 'home';
+  app.innerHTML = h; const tab = p === 'air' ? 'air' : p === 'rec' ? 'rec' : p === 'trip' ? 'trip' : ['exp', 'my', 'pack'].includes(p) ? 'my' : 'home';
   document.querySelectorAll('#tab a').forEach(x => x.dataset.t === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   tick(); if (keep) scrollTo(0, y); else { scrollTo(0, 0); if (p === 'c' && b) { const d = $(`[data-k="${a}/${b}"]`); if (d) d.scrollIntoView({ block: 'start' }); } }
 }
