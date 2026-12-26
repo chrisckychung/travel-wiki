@@ -69,7 +69,7 @@ summary small{display:block;font-weight:500;color:var(--mu);font-size:.82rem}.in
 .blog{margin:0 0 18px;min-height:72px}.blog b{font-size:1.3rem;letter-spacing:-.03em}.ofl li p{margin:4px 0}
 *+.blog{margin-top:22px}.hero{margin-top:0}
 
-.xf{display:grid;gap:10px}.xk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xk button{min-height:60px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font-size:1.25rem;line-height:1.25;padding:4px 2px}.xk small{display:block;font-size:.76rem}.xk [aria-pressed=true]{background:#334666;border-color:#334666;color:#fff}.xr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xr input,.xr select{width:100%;min-width:0;box-sizing:border-box;min-height:50px;background:var(--bg)}
+.xf{display:grid;gap:10px}.xk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.xk button{min-height:60px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font-size:1.25rem;line-height:1.25;padding:4px 2px}.xk small{display:block;font-size:.76rem}.xk [aria-pressed=true]{background:#334666;border-color:#334666;color:#fff}.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.xr input,.xr select{width:100%;min-width:0;box-sizing:border-box;min-height:50px;background:var(--bg)}
 .xb{list-style:none;padding:0;margin:0;display:grid;gap:8px}.xb li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 2px 12px}.xb i{position:absolute;left:0;bottom:2px;height:6px;border-radius:3px;background:var(--ac)}.mc b small{display:block;font-weight:500;color:var(--mu);font-size:.82rem}.mc>b{min-width:0;overflow-wrap:anywhere}.mc>span{flex:none}.nf #x-n{width:150px;min-height:46px;background:var(--bg)}.xs{flex-wrap:wrap}.go a{white-space:nowrap}
 html[data-big="1"] .xk{grid-template-columns:repeat(2,1fr)}html[data-big="1"] .xr{grid-template-columns:1fr}
 .xr input,.xr select,.nf #x-n{border:1.5px solid var(--ln);border-radius:12px;padding:0 12px;font:inherit;color:var(--tx)}.nf input.xq{width:132px}.mc>b{padding:6px 0}input.xq::-webkit-inner-spin-button{display:none}
@@ -78,3 +78,5 @@ label.bt{cursor:pointer;box-sizing:border-box}
 .fl{display:block;margin:12px 0}.fl input{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;font-size:16px;border:1px solid rgba(128,128,128,.6);border-radius:8px;background:transparent;color:inherit}#algo{display:block;font-size:1.3rem;overflow-wrap:anywhere}
 
 .cq{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:inherit;text-decoration:none}.note.hi{border:2px solid #b3261e}.rs .nt{padding:4px 2px}.rs .nt p{margin:6px 0}
+/* 아이폰: 날짜 칸은 기본 모양을 꺼야 정해 준 너비를 지켜요 */
+input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box}input::-webkit-date-and-time-value{text-align:left;margin:0}
