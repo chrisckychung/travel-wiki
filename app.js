@@ -227,7 +227,20 @@ function bordPage(a) {
 /* ---- 여행 경비 기록: 돈 종류를 섞지 않고 따로 더해요 ---- */
 const XC = [['🍜', '밥·간식'], ['🏨', '숙소'], ['🚕', '교통'], ['🎟️', '구경'], ['🛍️', '쇼핑'], ['✈️', '항공권'], ['💊', '병원·약'], ['📦', '그 밖']];
 const X = () => S.exp.l[S.exp.i] || S.exp.l[S.exp.i = 0], UNI = { KRW: '원', PHP: '페소', JPY: '엔', USD: '달러', EUR: '유로', CNY: '위안', VND: '동', THB: '밧', MYR: '링깃', IDR: '루피아', GBP: '파운드', CHF: '프랑', MOP: '파타카', ...UNI2 };
-const NOD = c => /KRW|JPY|VND|IDR|LAK|UZS|KHR|MMK|CLP|TZS/.test(c), H100 = c => /JPY|VND|IDR|LAK|UZS|KHR|MMK|TZS/.test(c), rate = c => { const o = MONS.find(x => x[0] === c); return c === 'KRW' ? 1 : +S.exp.rt[c] || (o && o[2]) || 0; };
+const NOD = c => /KRW|JPY|VND|IDR|LAK|UZS|KHR|MMK|CLP|TZS/.test(c), H100 = c => /JPY|VND|IDR|LAK|UZS|KHR|MMK|TZS/.test(c), rate = c => { const o = MONS.find(x => x[0] === c); return c === 'KRW' ? 1 : +S.exp.rt[c] || (S.fx && S.fx.r[c]) || (o && o[2]) || 0; };
+/* 환율: 인터넷이 될 때 하루 단위 환율을 받아 와요. 직접 넣은 값이 있으면 그 값을 먼저 써요 */
+const FXH = 6 * 36e5; let FXB = 0;
+const cleanFx = f => { if (!f || typeof f !== 'object' || !isDay(f.d) || !f.r || typeof f.r !== 'object') return null; const o = {}; MONS.forEach(([c, , b]) => { const v = +f.r[c]; if (c !== 'KRW' && c !== 'ETC' && typeof f.r[c] === 'number' && v > 0 && v < 1e6 && !(b && (v > b * 2 || v < b / 2))) o[c] = v; }); return Object.keys(o).length > 10 ? { t: +f.t > 0 && +f.t <= Date.now() ? +f.t : 0, d: f.d, s: f.s ? 1 : 0, r: o } : null; };
+const getJ = async u => { const c = new AbortController(), h = setTimeout(() => c.abort(), 9000); try { const q = await fetch(u, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!q.ok) throw 0; return await q.json(); } finally { clearTimeout(h); } };
+async function fxLoad(force) {
+  if (FXB || navigator.onLine === false || (!force && S.fx && Date.now() - S.fx.t < FXH)) return; FXB = 1; let f = null;
+  const mk = (l, d, s) => { const w = +l.KRW, o = {}; if (w > 0) MONS.forEach(([c]) => { if (+l[c] > 0) o[c] = w / l[c]; }); return cleanFx({ t: Date.now(), d, s, r: o }); };
+  try { const j = await getJ('https://open.er-api.com/v6/latest/USD'); if (j.result === 'success') f = mk(j.rates, new Date(j.time_last_update_unix * 1e3).toISOString().slice(0, 10), 0); } catch (e) {}
+  if (!f) try { const j = await getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json'), l = {}; Object.keys(j.usd).forEach(k => l[k.toUpperCase()] = j.usd[k]); f = mk(l, j.date, 1); } catch (e) {}
+  FXB = 0; if (!f || (S.fx && f.d < S.fx.d)) { if (force) toast('지금은 환율을 받지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); return; }
+  S.fx = f; save(); const a = document.activeElement; if (route()[0] === 'exp' && $('#modal').hidden && !(a && /INPUT|SELECT/.test(a.tagName))) keepX(() => {}); if (force && !BAD) toast('새 환율로 바꿨어요.');
+}
+const fxNote = l => { const m = l.filter(k => S.exp.rt[k]), n = l.filter(k => !S.exp.rt[k] && !(S.fx && S.fx.r[k]) && rate(k)); return `<p class="hint">${S.fx ? `<b>환율 기준 ${S.fx.d.replace(/-/g, '.')}</b> · 인터넷이 될 때 앱을 열면 새 환율로 바뀌어요. 인터넷이 없으면 마지막에 받은 환율을 써요.` : '아직 새 환율을 받지 못했어요. 인터넷이 될 때 앱을 열면 자동으로 받아요.'}${n.length ? ` ${n.map(curN).join(', ')}은 2026년 12월 24~26일 환율이에요.` : ''}</p>${m.length ? `<p class="src no">${m.map(curN).join(', ')}은 직접 넣은 환율이에요. 자동으로 바뀌지 않아요.</p><button class="tx" data-a="fxauto">자동 환율로 되돌리기</button>` : ''}<button class="tx" data-a="fxnow">지금 환율 다시 받기</button><p class="hint">어림값이에요. 은행이나 환전소, 카드로 낼 때의 환율과는 달라요. 환율이 바뀌면 지난 여행의 원화 값도 다시 계산돼요. 적은 금액은 바뀌지 않아요.</p>${S.fx ? `<p class="src">${S.fx.s ? link('https://github.com/fawazahmed0/exchange-api', '환율 자료: currency-api') : link('https://www.exchangerate-api.com', '환율 자료: Rates By Exchange Rate API')}</p>` : ''}`; };
 const curN = c => (MONS.find(x => x[0] === c) || [c, c])[1], uni = c => UNI[c] || curN(c), num0 = v => (+v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }), mon = (v, c) => num0(Math.round(v * 100) / 100) + (c === 'KRW' ? '원' : ' ' + uni(c));
 /* 목록 → [[돈, 합계]…] : MONS 차례대로 */
 const byCur = l => { const o = {}; l.forEach(x => o[x[3]] = (o[x[3]] || 0) + x[2]); return MONS.map(x => x[0]).filter(c => o[c]).map(c => [c, o[c]]); };
@@ -245,7 +258,7 @@ function expPage() {
    <button class="bt full">적기</button></form></section>
   ${tot.map(([k, v]) => `<h2>종류별 <small>${curN(k)}</small></h2><ul class="xb">${XC.map((n, i) => [n, t.x.filter(x => x[3] === k && x[1] === i).reduce((q, x) => q + x[2], 0)]).filter(x => x[1]).sort((q, w) => w[1] - q[1]).map(([n, q]) => `<li><span>${n[0]} ${n[1]}</span><b>${mon(q, k)}</b><i style="width:${Math.max(2, q / v * 100).toFixed(1)}%"></i></li>`).join('')}</ul>`).join('')}
   ${days.map(d => `<h2>${cdate(d)} <small>${mons(t.x.filter(x => x[0] === d))}</small></h2>${t.x.map((x, i) => [x, i]).filter(x => x[0][0] === d).reverse().map(([x, i]) => `<div class="mc"><b>${XC[x[1]][0]} ${E(x[5]) || XC[x[1]][1]}</b><span>${mon(x[2], x[3])}<button class="x" data-a="xdel" data-v="${i}" aria-label="${E(x[5] || XC[x[1]][1])} ${mon(x[2], x[3])} 지우기">✕</button></span></div>`).join('')}`).join('') || '<p class="em">아직 적은 것이 없어요.</p>'}
-  ${usd.length ? `<section class="al"><h2>원으로 치면 얼마쯤</h2><p>${es[0] ? `<b>약 ${es[0] < 1e6 ? won(es[0]) : man(es[0] / 1e4)}</b>` : '<b>환율을 넣으면 계산해요.</b>'}</p>${es[1].length ? `<p class="src no">${es[1].map(k => mon(tot.find(x => x[0] === k)[1], k)).join(', ')}은 환율이 없어서 뺀 값이에요. 아래에 환율을 넣어 주세요.</p>` : ''}${usd.map(k => `<label class="nf" for="x-r-${k}"><span>${H100(k) ? '100 ' : '1 '}${curN(k)}</span><span><input id="x-r-${k}" class="fi xq" type="number" inputmode="decimal" step="any" min="0" value="${rate(k) ? +(rate(k) * (H100(k) ? 100 : 1)).toFixed(4) : ''}"><i>원</i></span></label>`).join('')}<p class="hint">어림값이에요. 처음 넣어 둔 환율은 2026년 12월 24~26일 값이니 지금 환율로 바꿔 넣으세요. 환율을 바꾸면 지난 여행도 새 환율로 다시 계산돼요. 적은 금액은 바뀌지 않아요.</p></section>` : ''}
+  ${usd.length ? `<section class="al"><h2>원으로 치면 얼마쯤</h2><p>${es[0] ? `<b>약 ${es[0] < 1e6 ? won(es[0]) : man(es[0] / 1e4)}</b>` : '<b>환율을 넣으면 계산해요.</b>'}</p>${es[1].length ? `<p class="src no">${es[1].map(k => mon(tot.find(x => x[0] === k)[1], k)).join(', ')}은 환율이 없어서 뺀 값이에요. 아래에 환율을 넣어 주세요.</p>` : ''}${usd.map(k => `<label class="nf" for="x-r-${k}"><span>${H100(k) ? '100 ' : '1 '}${curN(k)}</span><span><input id="x-r-${k}" class="fi xq" type="number" inputmode="decimal" step="any" min="0" value="${rate(k) ? +(rate(k) * (H100(k) ? 100 : 1)).toFixed(4) : ''}"><i>원</i></span></label>`).join('')}${fxNote(usd)}</section>` : ''}
   ${t.x.length ? `<section class="al"><h2>보내기</h2><label class="sw"><span>메모도 함께 보내기</span><input type="checkbox" data-a="xmemo" ${e.mm ? 'checked' : ''}></label><button class="bt full" data-a="xshare">💬 정리해서 보내기</button><p class="hint">공유 창이 열리면 카톡이나 문자를 골라요. 공유 창이 없으면 글이 복사돼요.</p><button class="bt ln full" data-a="xcsv">📄 표 파일로 저장하기</button></section>` : ''}
   <section class="al"><h2>이 여행 설정</h2><label class="nf" for="x-n"><span>여행 이름</span><span><input id="x-n" class="fi" maxlength="16" value="${E(t.n)}"></span></label>${num('x-p', '몇 명이 함께', t.p, '명')}<label class="nf" for="x-b"><span>${curN(c)} 예산</span><span><input id="x-b" class="fi xq" type="number" inputmode="decimal" min="0" step="any" value="${t.bg[c] || ''}"><i>${uni(c)}</i></span></label><p class="hint">예산은 돈마다 따로 넣어요. 위에서 돈 종류를 바꾸면 그 돈의 예산을 넣을 수 있어요.</p>
   <button class="bt ln full" data-a="xnew">＋ 다른 여행 만들기</button><button class="tx" data-a="xrm">이 여행 기록 지우기</button></section>
@@ -264,6 +277,7 @@ function cleanExp(o) {
   return { i: Math.max(0, Math.min(l.length - 1, Math.round(+(o && o.i)) || 0)), c: o && cs.includes(o.c) ? o.c : 'KRW', k: o && kind(o.k) ? +o.k : 0, mm: o && o.mm ? 1 : 0, rt, l: l.length ? l : [{ n: '내 여행', bg: {}, p: 1, x: [] }] };
 }
 S.exp = cleanExp(S.exp);
+S.fx = cleanFx(S.fx);
 { const a = v => [...new Set(Array.isArray(v) ? v : [])]; S.my = { t: a(S.my.t).filter(x => typeof x === 'string' && [...BAG, ...OLD_T, ...LOVE, ...FAM, ...CRU].some(t => t.id === x)), c: a(S.my.c).filter(byId), d: isDay(S.my.d) ? S.my.d : '' }; }
 /* 저장된 값이 깨졌거나 예전 모양이어도 앱이 멈추지 않게 다듬어요 */
 { const ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, st = (l, n) => (Array.isArray(l) ? l : []).filter(x => typeof x === 'string' && x).map(x => x.slice(0, n)), nn = (v, d, a, b) => v === '' ? '' : Number.isFinite(+v) && v !== null && typeof v !== 'object' ? Math.max(a, Math.min(b, +v)) : d, P = S.pack, A = S.air, F = S.fam;
@@ -428,6 +442,8 @@ document.addEventListener('click', async e => {
   else if (a === 'topen') S.open['trip/' + v] = 1, save(), setTimeout(() => { const d = $(`[data-k="trip/${v}"]`); if (d) d.scrollIntoView({ block: 'start' }); }, 60);
   else if (a === 'my') { const [k, id] = v.split(','), l = S.my[k], i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); redo(); if (!BAD) toast(i >= 0 ? '나의 여행에서 뺐어요.' : '나의 여행에 담았어요. 아래 메뉴에서 볼 수 있어요.'); }
   else if (a === 'myc') { e.preventDefault(); e.stopImmediatePropagation(); $('#myc').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  else if (a === 'fxnow') { if (navigator.onLine === false) toast('지금은 인터넷이 안 돼요. 연결되면 다시 눌러 주세요.'); else fxLoad(1); }
+  else if (a === 'fxauto') keepX(() => S.exp.rt = {});
   else if (a === 'mapcp') { closeM(); try { await navigator.clipboard.writeText(MQ); toast('복사했어요. 구글 지도 검색창에 붙여 넣으세요.'); } catch (x) { toast('복사하지 못했어요. 이름을 보고 적어 주세요.'); } }
   else if (a === 'mydx') { S.my.d = ''; redo(); }
   else if (a === 'tst') { S.trip.st = +v; redo(); }
@@ -462,6 +478,7 @@ document.addEventListener('keydown', e => { if ($('#modal').hidden) return; if (
 addEventListener('hashchange', () => moved(location.hash || '#/'));
 document.addEventListener('click', e => { const l = e.target.closest('a[href^="#/"]'); if (!l || e.ctrlKey || e.metaKey) return; e.preventDefault(); const h = l.getAttribute('href'); l.closest('.seg') ? swapTo(h) : go(h); });
 look(); render();
+fxLoad(); addEventListener('online', () => fxLoad()); document.addEventListener('visibilitychange', () => { if (!document.hidden) fxLoad(); });
 /* 앱에 필요한 파일이 하나도 빠짐없이 저장됐을 때만 '저장됐어요'라고 보여요 */
 async function offline() {
   const all = ['./', 'index.html', 'app.css', 'manifest.webmanifest', ...[...document.querySelectorAll('script[src]')].map(x => x.getAttribute('src'))], has = async () => { const l = await Promise.all(all.map(u => caches.match(u))); return l.every(Boolean); };
