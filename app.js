@@ -48,6 +48,9 @@ function results() {
   return `<ul class="rs">${mh}${/배낭|일주|효도|부모님|가족|친척|코스|루트|크루즈|연인|커플|신혼|허니문/.test(Q) ? tripLi() : ''}${r.ct.map(([c, t]) => `<li><a href="#/${t === 'pack' ? 'pack/' + c.id : 'c/' + c.id + '/' + t}"><span>${c.flag}</span><b>${c.ko} ${t === 'pack' ? '짐 싸기' : TOPICS[t][1]}</b></a></li>`).join('')}${r.c.map(([c, ct]) => `<li><a href="#/c/${c.id}"><span>${c.flag}</span><b>${c.ko}</b><small>${ct ? E(ct) + ' · ' : ''}${c.en}</small></a></li>`).join('')}${r.t.map(t => `<li><a href="#/t/${t}"><span>${TOPICS[t][0]}</span><b>${TOPICS[t][1]}</b><small>모든 나라 한 번에 보기</small></a></li>`).join('')}${r.x.map(([c, i, n, k]) => `<li><a href="#/c/${c.id}/${k}"><span>${i}</span><b>${E(n)}</b><small>${c.ko}</small></a></li>`).join('')}${/배낭|일주|효도|부모님|가족|친척|코스|루트|크루즈|연인|커플|신혼|허니문/.test(Q) ? '' : tripLi()}</ul>`;
 }
 const tripLi = () => tripHits().map(t => `<li><a href="#/${t[0]}" ${t[4] ? `data-a="topen" data-v="${t[4]}"` : ''}><span>${t[1]}</span><b>${t[2]}</b><small>${t[4] ? ({ 'trip/old': '부모님 여행', 'trip/love': '연인 여행', 'trip/cru': '크루즈' }[t[0]] || '가족 여행') : '배낭여행'}</small></a></li>`).join('');
+/* 구글 앱 설치 화면으로 바로 가요. 휴대폰에 맞는 가게만 보여요 */
+const STORE = { m: ['구글 지도', '585027354', 'maps'], t: ['구글 번역', '414706506', 'translate'] };
+const inst = k => { const [n, i, g] = STORE[k], a = `https://apps.apple.com/kr/app/id${i}`, p = `https://play.google.com/store/apps/details?id=com.google.android.apps.${g}`, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1); return ios ? link(a, `⬇️ ${n} 설치하기`, 'bt') : /Android/.test(u) ? link(p, `⬇️ ${n} 설치하기`, 'bt') : link(a, `⬇️ ${n} (아이폰)`, 'bt') + link(p, `⬇️ ${n} (안드로이드)`, 'bt'); };
 function home() {
   const m = new Date().getMonth(), rs = S.recent.map(byId).filter(Boolean), regs = REGIONS.filter(r => C.some(c => c.r.includes(r[0])));
   return `${blog()}<header class="hero"><h1>Travel-wiki</h1><p>직접 확인해서 정리하는 나라별 여행 사전</p>
@@ -56,7 +59,7 @@ function home() {
   ${rs.length ? `<h2>최근에 본 나라</h2>${cards(rs)}` : ''}
   <h2>여행 코스</h2><div class="tc"><a href="#/trip/bag"><span>🎒</span><b>배낭여행</b><small>동남아·유럽·아프리카·남미·세계 일주</small></a><a href="#/trip/old"><span>💐</span><b>부모님과</b><small>계절별 효도여행</small></a><a href="#/trip/love"><span>💕</span><b>연인과</b><small>주말부터 먼 여행까지</small></a><a href="#/trip/fam"><span>👨‍👩‍👧‍👦</span><b>온 가족</b><small>친척까지 함께</small></a><a href="#/trip/cru"><span>🚢</span><b>크루즈</b><small>한국에서 출발하는 배</small></a></div>
   <h2>${m + 1}월 추천 여행지</h2>${recs(m)}<p class="rt"><a href="#/rec/${(m + 1) % 12}">다른 달 보기 ›</a></p>
-  <section class="ofl"><h2>인터넷이 없어도 돼요</h2><p>나라 정보, 여행 코스, 짐 목록, 긴급 전화번호, 탑승 알림은 비행기 안이나 인터넷이 없는 곳에서도 볼 수 있어요.</p><p><b>떠나기 전에 해 두세요.</b></p><ul><li>이 앱을 <b>홈 화면에 추가</b>하고, 인터넷이 될 때 홈 화면에서 한 번 열기${HOWTO}</li><li>구글 지도 앱에서 갈 도시의 <b>오프라인 지도</b> 받기</li><li>구글 번역 앱에서 그 나라 <b>언어 파일</b> 받기</li></ul><a class="bt ln full" href="#/offl">📥 지도와 번역 받는 방법 보기</a><p class="hint">지도와 공식 사이트 버튼은 인터넷이 필요해요.</p></section>
+  <section class="ofl"><h2>인터넷이 없어도 돼요</h2><p>나라 정보, 여행 코스, 짐 목록, 긴급 전화번호, 탑승 알림은 비행기 안이나 인터넷이 없는 곳에서도 볼 수 있어요.</p><p><b>떠나기 전에 해 두세요.</b></p><ul><li>이 앱을 <b>홈 화면에 추가</b>하고, 인터넷이 될 때 홈 화면에서 한 번 열기${HOWTO}</li></ul><h3>🗺️ 오프라인 지도</h3><p>구글 지도 앱에서 갈 도시를 미리 받아요.</p><div class="bs">${inst('m')}<a class="bt ln" href="#/offl/map">받는 방법 보기</a></div><h3>💬 번역 언어 파일</h3><p>구글 번역 앱에서 그 나라 말을 미리 받아요.</p><div class="bs">${inst('t')}<a class="bt ln" href="#/offl/tr">받는 방법 보기</a></div><p class="hint">지도와 공식 사이트 버튼은 인터넷이 필요해요.</p></section>
   <a class="mny al2" href="#/alert"><b>⚠️ 외교부 여행경보</b><span>가기 전에 꼭 봐요. 지금 가면 안 되는 나라와 지역이 있어요</span></a>
   <a class="mny" href="#/sick"><b>🤒 가볍게 아플 때</b><span>감기나 배탈이 나면 어디로 가고, 얼마를 내고, 어떤 서류를 받는지 봐요</span></a>
   <a class="mny" href="#/exp"><b>🧾 여행 경비 기록</b><span>쓴 돈을 적으면 페소, 원처럼 돈마다 따로 모아 줘요. 인터넷이 없어도 돼요</span></a>
@@ -296,11 +299,11 @@ function myPage() {
 /* ---- 지도와 번역 미리 받기 ---- */
 const GH = 'https://support.google.com/';
 function offlPage() {
-  return `${top('📥 지도와 번역 미리 받기', '인터넷이 없는 곳에서도 쓰는 방법')}<p>떠나기 전에 <b>와이파이가 되는 곳에서</b> 받아 두세요. 구글 지도와 구글 번역은 이 앱과 다른 앱이라 휴대폰에 따로 깔려 있어야 해요.</p>
-  <h2>🗺️ 구글 지도 받기</h2><p class="hint">아이폰과 안드로이드 모두 이 순서예요.</p><ol class="st"><li><b>구글 지도</b> 앱을 열고 로그인해요.</li><li>내 <b>프로필 사진</b>을 눌러요. 사진이 없으면 이름 첫 글자가 보여요.</li><li><b>오프라인 지도</b>를 눌러요.</li><li><b>내 지도 선택</b>을 눌러요.</li><li>갈 도시가 네모 안에 들어오게 지도를 움직이고 <b>다운로드</b>를 눌러요.</li></ol>
+  return `${top('📥 지도와 번역 미리 받기', '인터넷이 없는 곳에서도 쓰는 방법')}<p>떠나기 전에 <b>와이파이가 되는 곳에서</b> 받아 두세요. 구글 지도와 구글 번역은 이 앱과 다른 앱이라 휴대폰에 따로 깔려 있어야 해요. 없으면 아래 단추로 무료로 설치해요.</p>
+  <h2 id="of-map">🗺️ 구글 지도 받기</h2><div class="bs">${inst('m')}</div><p class="hint">아이폰과 안드로이드 모두 이 순서예요.</p><ol class="st"><li><b>구글 지도</b> 앱을 열고 로그인해요.</li><li>내 <b>프로필 사진</b>을 눌러요. 사진이 없으면 이름 첫 글자가 보여요.</li><li><b>오프라인 지도</b>를 눌러요.</li><li><b>내 지도 선택</b>을 눌러요.</li><li>갈 도시가 네모 안에 들어오게 지도를 움직이고 <b>다운로드</b>를 눌러요.</li></ol>
   <h3>받은 지도로 되는 것</h3><p>평소처럼 지도를 열면 돼요. 가는 길 전체가 받은 지도 안에 있으면 자동차 길도 안내해 줘요.</p><h3>인터넷이 있어야 되는 것</h3><p>버스·지하철, 자전거, <b>걸어가는 길 안내</b>는 인터넷이 있어야 해요. 막히는 길도 안 나와요.</p>
   <p class="note">받은 지도는 기한이 있어요. 떠나기 며칠 전에 <b>오프라인 지도</b>에서 기한을 보고, 오래됐으면 <b>업데이트</b>를 눌러요. 지도를 받을 수 없는 나라나 지역도 있어요.</p>${src([['구글 지도 도움말 (아이폰)', GH + 'maps/answer/6291838?hl=ko&co=GENIE.Platform%3DiOS'], ['구글 지도 도움말 (안드로이드)', GH + 'maps/answer/6291838?hl=ko&co=GENIE.Platform%3DAndroid']])}
-  <h2>💬 구글 번역 받기</h2><ol class="st"><li><b>구글 번역</b> 앱을 열어요.</li><li>화면에 보이는 <b>언어 이름</b>을 눌러요.</li><li>갈 나라 말 옆의 <b>다운로드</b> 그림을 눌러요. 그림이 없는 말은 받을 수 없어요.</li><li>받겠냐고 물으면 <b>다운로드</b>를 눌러요.</li><li><b>한국어</b>도 똑같이 받아요.</li></ol>
+  <h2 id="of-tr">💬 구글 번역 받기</h2><div class="bs">${inst('t')}</div><ol class="st"><li><b>구글 번역</b> 앱을 열어요.</li><li>화면에 보이는 <b>언어 이름</b>을 눌러요.</li><li>갈 나라 말 옆의 <b>다운로드</b> 그림을 눌러요. 그림이 없는 말은 받을 수 없어요.</li><li>받겠냐고 물으면 <b>다운로드</b>를 눌러요.</li><li><b>한국어</b>도 똑같이 받아요.</li></ol>
   <h3>메뉴판이나 간판 번역하기</h3><p>두 나라 말을 모두 받아 두면 인터넷이 없어도 돼요. 번역 앱에서 <b>카메라</b>를 누르고 글자를 비춰요. 카메라로 번역할 수 없는 말도 있어요.</p>${src([['구글 번역 도움말 (언어 받기)', GH + 'translate/answer/6142473?hl=ko&co=GENIE.Platform%3DiOS'], ['구글 번역 도움말 (카메라)', GH + 'translate/answer/6142483?hl=ko&co=GENIE.Platform%3DiOS']])}
   <h2>🔗 이 앱과 함께 쓰는 방법</h2><section class="tp"><h3>지도는 눌러서 이어져요</h3><p>이 앱에서 📍 지도를 누르면 <b>구글 지도 앱에서 그곳이 열려요.</b> 구글 지도 앱이 없으면 인터넷 창으로 열려요.</p><p>인터넷이 없을 때 누르면 <b>곳 이름을 복사하는 창</b>이 나와요. 복사한 이름을 구글 지도 검색창에 붙여 넣어요. 받아 둔 지도 안에 있는 곳만 찾을 수 있어요.</p>${src(['구글 지도 링크 안내', 'https://developers.google.com/maps/documentation/urls/get-started'])}</section>
   <section class="tp"><h3>번역은 따로 열어요</h3><p>구글 번역은 이 앱과 바로 이어지지 않아요. 번역 앱을 따로 열어서 써요.</p><p>나라별 <b>기본 인사</b>와 <b>아플 때 보여 주는 문장</b>은 이 앱에 들어 있어서 번역 앱이 없어도, 인터넷이 없어도 볼 수 있어요.</p></section>
@@ -394,7 +397,7 @@ function render(keep) {
   if (p !== 'c') CT = null;
   app.innerHTML = h; const tab = p === 'air' ? 'air' : p === 'rec' ? 'rec' : p === 'trip' ? 'trip' : ['exp', 'my', 'pack'].includes(p) ? 'my' : 'home';
   document.querySelectorAll('#tab a').forEach(x => x.dataset.t === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  tick(); if (keep) scrollTo(0, y); else { scrollTo(0, 0); if (p === 'c' && b) { const d = $(`[data-k="${a}/${b}"]`); if (d) d.scrollIntoView({ block: 'start' }); } }
+  tick(); if (keep) scrollTo(0, y); else { scrollTo(0, 0); if (p === 'offl' && /^(map|tr)$/.test(a)) $('#of-' + a).scrollIntoView({ block: 'start' }); if (p === 'c' && b) { const d = $(`[data-k="${a}/${b}"]`); if (d) d.scrollIntoView({ block: 'start' }); } }
 }
 const redo = () => { const f = document.activeElement, s = f && f.dataset && f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v || '')}"]` : f && f.id ? '#' + f.id : ''; save(); render(1); if (s) { const e = $(s); if (e) e.focus({ preventScroll: true }); } };
 const copy = async t => { try { await navigator.clipboard.writeText(t); toast('복사했어요. 카톡이나 문자에 붙여 넣으세요.'); } catch (e) { toast('복사하지 못했어요.'); } };
