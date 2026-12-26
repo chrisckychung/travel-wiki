@@ -91,3 +91,4 @@ input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:n
 #of-map,#of-tr{scroll-margin-top:80px}
 .ofl h3{margin:20px 0 4px}
 .cvi{width:100%;min-height:60px;border:2px solid var(--navy);border-radius:14px;background:var(--card);padding:0 16px;font-size:1.5rem;font-weight:800}.cvt th{text-align:left;font-weight:400}.cvt td{text-align:right;font-weight:800}
+.dpm{width:100%;min-height:52px;border:1.5px solid var(--ln);border-radius:12px;background:var(--card);padding:0 14px}#dpo{margin-top:16px}#dpo .bt.ln{margin-top:8px}
